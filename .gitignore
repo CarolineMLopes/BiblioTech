@@ -1,0 +1,18 @@
+# Build do Maven
+target/
+
+# Ferramentas locais baixadas (Maven, Tomcat, JDKs) - nao versionar
+.tools/
+
+# Bibliotecas/binarios de apoio baixados localmente
+database/lib/
+database/bin/
+
+# Arquivos da IDE
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath

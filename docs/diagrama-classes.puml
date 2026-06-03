@@ -1,0 +1,138 @@
+@startuml diagrama-classes
+!pragma layout smetana
+skinparam dpi 150
+skinparam shadowing false
+skinparam classBackgroundColor #F4F6F9
+skinparam classBorderColor #2C3E50
+skinparam classArrowColor #16A085
+skinparam packageBackgroundColor #FFFFFF
+skinparam packageBorderColor #7F8C8D
+hide circle
+
+title Diagrama de Classes - BiblioTech
+
+package "model" {
+  class Usuario {
+    - id : int
+    - nome : String
+    - email : String
+    - telefone : String
+    - endereco : String
+    - tipoUsuario : String
+    - dataCadastro : LocalDate
+    + getters/setters()
+  }
+  class Livro {
+    - id : int
+    - titulo : String
+    - autor : String
+    - editora : String
+    - anoPublicacao : int
+    - isbn : String
+    - quantidadeDisponivel : int
+    - categoria : String
+    - descricao : String
+    + getters/setters()
+  }
+  class Emprestimo {
+    - id : int
+    - idUsuario : int
+    - idLivro : int
+    - dataEmprestimo : LocalDate
+    - dataDevolucaoPrevista : LocalDate
+    - dataDevolucaoReal : LocalDate
+    - status : String
+    - nomeUsuario : String
+    - tituloLivro : String
+    + getters/setters()
+  }
+  class Bibliotecario {
+    - id : int
+    - nome : String
+    - login : String
+    + getters/setters()
+  }
+}
+
+package "dao" {
+  class UsuarioDAO {
+    + inserir(Usuario) : int
+    + listarTodos() : List<Usuario>
+    + buscarPorId(int) : Usuario
+    + buscarPorNome(String) : List<Usuario>
+    + atualizar(Usuario) : boolean
+  }
+  class LivroDAO {
+    + inserir(Livro) : int
+    + listarTodos() : List<Livro>
+    + listarDisponiveis() : List<Livro>
+    + buscar(String) : List<Livro>
+    + atualizar(Livro) : boolean
+    + ajustarQuantidade(int,int) : boolean
+  }
+  class EmprestimoDAO {
+    + registrar(Emprestimo) : int
+    + devolver(int) : boolean
+    + renovar(int,int) : boolean
+    + listarAtivos() : List<Emprestimo>
+    + listarAtrasados() : List<Emprestimo>
+    + listarPorUsuario(int) : List<Emprestimo>
+    + relatorioPorPeriodo(LocalDate,LocalDate) : List<Emprestimo>
+  }
+  class BibliotecarioDAO {
+    + autenticar(String,String) : Bibliotecario
+    + {static} gerarHash(String) : String
+  }
+}
+
+package "util" {
+  class ConnectionFactory {
+    + {static} getConnection() : Connection
+  }
+}
+
+package "controller" {
+  class UsuarioServlet
+  class LivroServlet
+  class EmprestimoServlet
+  class LoginServlet
+  class LogoutServlet
+  class AuthFilter
+}
+
+' === Cores por tipo de relacao ===
+' Azul: Controller usa DAO
+UsuarioServlet -[#2980B9]..> UsuarioDAO
+UsuarioServlet -[#2980B9]..> EmprestimoDAO
+LivroServlet -[#2980B9]..> LivroDAO
+EmprestimoServlet -[#2980B9]..> EmprestimoDAO
+EmprestimoServlet -[#2980B9]..> UsuarioDAO
+EmprestimoServlet -[#2980B9]..> LivroDAO
+LoginServlet -[#2980B9]..> BibliotecarioDAO
+
+' Verde: DAO usa Model (entidades)
+UsuarioDAO -[#27AE60]..> Usuario
+LivroDAO -[#27AE60]..> Livro
+EmprestimoDAO -[#27AE60]..> Emprestimo
+BibliotecarioDAO -[#27AE60]..> Bibliotecario
+
+' Laranja: DAO usa ConnectionFactory (conexao)
+UsuarioDAO -[#E67E22]..> ConnectionFactory
+LivroDAO -[#E67E22]..> ConnectionFactory
+EmprestimoDAO -[#E67E22]..> ConnectionFactory
+BibliotecarioDAO -[#E67E22]..> ConnectionFactory
+
+' Vermelho: Relacionamentos de dominio (chaves estrangeiras)
+Emprestimo "*" -[#C0392B]-> "1" Usuario : id_usuario
+Emprestimo "*" -[#C0392B]-> "1" Livro : id_livro
+
+' === Legenda das cores ===
+legend right
+  |= Cor |= Significado |
+  |<#2980B9> Azul | Controller usa DAO |
+  |<#27AE60> Verde | DAO usa Model (entidade) |
+  |<#E67E22> Laranja | DAO usa ConnectionFactory |
+  |<#C0392B> Vermelho | Relacionamento (chave estrangeira) |
+endlegend
+
+@enduml
